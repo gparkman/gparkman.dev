@@ -1,0 +1,193 @@
+<div class="playlist" data-playlist>
+  <div class="grid" aria-hidden="true">
+    <div class="line"></div>
+  </div>
+  <div class="top" aria-hidden="true">
+    <span class="name">Playlist</span>
+    <div class="ruler"></div>
+  </div>
+  <div class="phone-line" aria-hidden="true"></div>
+  <slot />
+</div>
+
+<style>
+  .playlist {
+    --head: 11rem;
+    /* the playhead's distance from the left edge of the grid. */
+    --x: 10%;
+    position: relative;
+  }
+
+  .grid {
+    position: absolute;
+    inset: 0 0 0 var(--head);
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--border) 90%, transparent) 0 1px,
+        transparent 1px calc(100% / 6)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--border) 45%, transparent) 0 1px,
+        transparent 1px calc(100% / 24)
+      );
+  }
+
+  .line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--x);
+    width: 1px;
+    background: var(--text);
+  }
+
+  .top {
+    position: sticky;
+    top: var(--header);
+    z-index: 6;
+    display: grid;
+    grid-template-columns: var(--head) 1fr;
+    height: 2.375rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .name {
+    align-self: center;
+    padding-left: 2px;
+    color: var(--muted);
+    font-size: 0.78125rem;
+  }
+
+  .ruler {
+    position: relative;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(
+          90deg,
+          var(--muted) 0 1px,
+          transparent 1px calc(100% / 6)
+        )
+        0 100% / 100% 10px no-repeat,
+      repeating-linear-gradient(
+          90deg,
+          var(--border) 0 1px,
+          transparent 1px calc(100% / 24)
+        )
+        0 100% / 100% 6px no-repeat;
+  }
+
+  .phone-line {
+    display: none;
+  }
+
+  @media (max-width: 56.25rem) {
+    .playlist {
+      --head: 8.25rem;
+    }
+  }
+
+  @media (max-width: 47.5rem) {
+    .playlist {
+      --head: 0rem;
+    }
+
+    .grid {
+      background: repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--border) 55%, transparent) 0 1px,
+        transparent 1px calc(100% / 12)
+      );
+    }
+
+    .line {
+      display: none;
+    }
+
+    .phone-line {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      top: 55vh;
+      height: 1px;
+      background: var(--text);
+      pointer-events: none;
+    }
+
+    .top {
+      grid-template-columns: 1fr;
+      height: 2.5rem;
+    }
+
+    .name {
+      display: none;
+    }
+
+    .ruler {
+      overflow: visible;
+    }
+  }
+</style>
+
+<script>
+  let stop: AbortController | undefined;
+
+  function init() {
+    stop?.abort();
+    const root = document.querySelector<HTMLElement>("[data-playlist]");
+    if (!root) return;
+    stop = new AbortController();
+    const { signal } = stop;
+
+    const grid = root.querySelector<HTMLElement>(".grid")!;
+    const phoneLine = root.querySelector<HTMLElement>(".phone-line")!;
+    const clips = root.querySelectorAll<HTMLElement>("[data-clip]");
+    const phone = matchMedia("(max-width: 47.5rem)");
+    // null until the pointer moves: the line rests at 10%.
+    let px: number | null = null;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const g = grid.getBoundingClientRect();
+      const x = Math.min(Math.max(px ?? g.width * 0.1, 0), g.width);
+      const y = phoneLine.getBoundingClientRect().top;
+      root.style.setProperty("--x", `${x}px`);
+      for (const clip of clips) {
+        const r = clip.getBoundingClientRect();
+        const hit = phone.matches
+          ? r.top <= y && y <= r.bottom
+          : r.left <= g.left + x && g.left + x <= r.right;
+        clip.toggleAttribute("data-on", hit);
+      }
+    };
+    const schedule = () => (frame ||= requestAnimationFrame(update));
+
+    root.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType === "touch" || phone.matches) return;
+        px = e.clientX - grid.getBoundingClientRect().left;
+        schedule();
+      },
+      { signal },
+    );
+    addEventListener("scroll", schedule, { passive: true, signal });
+    addEventListener("resize", schedule, { signal });
+    phone.addEventListener("change", schedule, { signal });
+    // clips change height when fonts load or content wraps.
+    const observer = new ResizeObserver(schedule);
+    observer.observe(root);
+    signal.addEventListener("abort", () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    });
+    document.fonts?.ready.then(schedule);
+    schedule();
+  }
+
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", () => stop?.abort());
+</script>

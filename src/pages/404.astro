@@ -1,0 +1,35 @@
+---
+import Clip from "../components/Clip.astro";
+import Playlist from "../components/Playlist.astro";
+import Track from "../components/Track.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page not found">
+  <div class="shell page">
+    <Playlist>
+      <Track title="Page not found" level={1} id="not-found">
+        <Clip title="404" start={3} span={7}>
+          <p>The address doesn’t match a page here.</p>
+          <nav aria-label="Suggested pages">
+            <a href="/">Home</a>
+          </nav>
+        </Clip>
+      </Track>
+    </Playlist>
+  </div>
+</Layout>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

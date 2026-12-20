@@ -1,5 +1,9 @@
 ---
 import AsciiBanner from "../components/AsciiBanner.astro";
+import Clip from "../components/Clip.astro";
+import Contact from "../components/Contact.astro";
+import Playlist from "../components/Playlist.astro";
+import Track from "../components/Track.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -10,6 +14,37 @@ import Layout from "../layouts/Layout.astro";
     <div class="banner">
       <AsciiBanner />
     </div>
+
+    <Playlist>
+      <Track title="About">
+        <Clip title="Hello!" start={1} span={5}>
+          <p>
+            I'm Grant, a computer science graduate from the University of
+            Oklahoma.
+          </p>
+        </Clip>
+        <Clip title="What I build" start={6} span={9} offset={1}>
+          <p>
+            I mostly build backend services and full-stack apps. I'm constantly
+            learning with AI, exploring game development, web development, and
+            music software.
+          </p>
+        </Clip>
+        <Clip title="Outside of code" start={15} span={10} offset={2}>
+          <p>
+            I make music, and FL Studio’s playlist gave me the idea for this
+            layout. Additionally, I enjoy constantly learning new technologies,
+            playing tennis, and movies.
+          </p>
+        </Clip>
+      </Track>
+
+      <Track title="Contact">
+        <Clip title="Contact" start={14} span={11} offset={1}>
+          <Contact />
+        </Clip>
+      </Track>
+    </Playlist>
   </div>
 </Layout>
 
@@ -24,6 +59,22 @@ import Layout from "../layouts/Layout.astro";
   @media (min-width: 40rem) {
     .banner {
       padding: var(--space-6);
+    }
+  }
+
+  :global(#about .content) {
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  @media (width > 47.5rem) {
+    :global(#about .clip) {
+      min-height: 9.5rem;
+    }
+
+    :global(#about .content) {
+      font-size: clamp(0.875rem, 1.5vw, 0.9375rem);
     }
   }
 </style>

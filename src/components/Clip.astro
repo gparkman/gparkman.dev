@@ -1,0 +1,148 @@
+---
+interface Props {
+  title: string;
+  /** grid step the clip starts on, 1 to 24. */
+  start?: number;
+  /** how many of the 24 steps it covers. */
+  span?: number;
+  /** indent on phones, 0 to 2. */
+  offset?: number;
+  /** makes the whole clip a link. */
+  href?: string;
+}
+
+const { title, start = "auto", span = 12, offset = 0, href } = Astro.props;
+---
+
+<article
+  class:list={[
+    "clip",
+    { linked: href, "lane-start": start === 1, half: span === 12 },
+  ]}
+  data-clip={title}
+  style={`--start:${start};--span:${span};--offset:${offset}`}
+>
+  <h3>{href ? <a href={href}>{title}</a> : title}</h3>
+  <div class="content">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .clip.half {
+    min-height: 9rem;
+  }
+
+  .clip.half:nth-child(odd),
+  .clip.lane-start {
+    margin-inline-start: 0;
+  }
+
+  .clip {
+    position: relative;
+    z-index: 1;
+    grid-column: var(--start) / span var(--span);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-inline: 3px;
+    background: var(--panel);
+    border-top: 2px solid var(--accent);
+    border-radius: 2px;
+    transition: background-color 0.15s;
+  }
+
+  h3 {
+    padding: 3px 0.625rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--clip);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* stretches the link over the whole clip. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  .clip:has(h3 a:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 0.625rem;
+    line-height: 1.45;
+  }
+
+  /* set by the playhead while it crosses the clip. */
+  .clip[data-on] {
+    background: color-mix(in srgb, var(--text) 9%, var(--panel));
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+
+  .clip[data-on] h3 {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* set for 2s by track when a link lands here (e.g. the header's contact). */
+  .clip[data-flash] {
+    animation: flash 2s ease-in forwards;
+  }
+
+  .clip[data-flash] h3 {
+    animation: flash-bar 2s ease-in forwards;
+  }
+
+  @keyframes flash {
+    0%,
+    80% {
+      background: color-mix(in srgb, var(--text) 9%, var(--panel));
+      box-shadow: inset 0 0 0 1px var(--text);
+    }
+  }
+
+  @keyframes flash-bar {
+    0%,
+    80% {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clip[data-flash],
+    .clip[data-flash] h3 {
+      animation-timing-function: step-end;
+    }
+  }
+
+  .linked:hover {
+    background: var(--panel-hover);
+  }
+
+  @media (max-width: 47.5rem) {
+    .clip {
+      margin-inline: calc(var(--offset) * 7%) 0;
+    }
+  }
+</style>

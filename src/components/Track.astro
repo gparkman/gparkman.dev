@@ -1,0 +1,163 @@
+---
+import TrackLight from "./TrackLight.astro";
+
+interface Props {
+  title: string;
+  id?: string;
+  level?: 1 | 2;
+}
+
+const { title, id = title.toLowerCase(), level = 2 } = Astro.props;
+const Heading = level === 1 ? "h1" : "h2";
+---
+
+<section class="track" id={id} aria-labelledby={`${id}-title`}>
+  <div class="head">
+    <div class="title">
+      <Heading id={`${id}-title`}>{title}</Heading>
+      <slot name="beside" />
+      <TrackLight title={title} />
+    </div>
+    <slot name="action" />
+  </div>
+  <div class="lane">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .track {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--head) minmax(0, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 4.75rem;
+    padding: 0.75rem 0.875rem 0.75rem 0.75rem;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    font-size: var(--text-small);
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    width: 100%;
+  }
+
+  /* set by the track's light when it's switched off. the light stays bright
+     so it can be switched back on. */
+  .lane,
+  .title > :global(:not([data-track-light])) {
+    transition: opacity 0.2s;
+  }
+
+  .track[data-muted] .lane,
+  .track[data-muted] .title > :global(:not([data-track-light])) {
+    opacity: 0.3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane,
+    .title > :global(:not([data-track-light])) {
+      transition: none;
+    }
+  }
+
+  .title > :global([data-track-light]) {
+    margin-left: auto;
+  }
+
+  h1,
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 400;
+  }
+
+  /* two half-width clips fit on each row. */
+  .lane {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    gap: 0.625rem 0;
+    padding-block: 0.625rem;
+  }
+
+  @media (max-width: 56.25rem) {
+    .head {
+      padding: 0.625rem 0.5rem;
+    }
+  }
+
+  @media (max-width: 47.5rem) {
+    .track {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .head {
+      position: relative;
+      z-index: 1;
+      flex-direction: row;
+      align-items: center;
+      min-height: 3.5rem;
+      margin-top: 0.875rem;
+      padding: 0.5rem 0.625rem;
+      border-right: 0;
+    }
+
+    .title {
+      width: auto;
+      flex: 1;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-block: var(--space-2);
+    }
+  }
+</style>
+
+<script>
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function flash() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    const track = document.getElementById(id);
+    if (!track) return;
+    const boxes = track.matches(".track")
+      ? [...track.querySelectorAll(".clip")]
+      : [];
+    const footer = document.getElementById("contact-me");
+    if (footer && (id === "contact" || track === footer)) boxes.push(footer);
+    if (!boxes.length) return;
+    document
+      .querySelectorAll("[data-flash]")
+      .forEach((c) => c.removeAttribute("data-flash"));
+    clearTimeout(timer);
+    void track.offsetWidth; // restart the animation if it was mid-way
+    boxes.forEach((c) => c.setAttribute("data-flash", ""));
+    timer = setTimeout(
+      () => boxes.forEach((c) => c.removeAttribute("data-flash")),
+      2000,
+    );
+  }
+
+  document.addEventListener("astro:page-load", flash);
+  window.addEventListener("hashchange", flash);
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+    if (a && a.href === location.href) setTimeout(flash);
+  });
+</script>

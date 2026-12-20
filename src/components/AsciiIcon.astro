@@ -1,0 +1,93 @@
+---
+// coordinates are px in a 36-wide box. `clip` doubles as the CSS clip-path,
+// which can't scale, so its numbers are multiplied by size/36 below (every clip
+// is arc-free, so that is safe). outlines use the 2px stroke inset by 1;
+// `solid` is filled in the text colour.
+const icons = {
+  email: {
+    h: 29,
+    clip: "M1 1h34v27H1z",
+    stroke: "M1 1h34v27H1zM1 2l17 14L35 2",
+  },
+  linkedin: {
+    h: 36,
+    clip: "M1 1h34v34H1z",
+    stroke: "M1 1h34v34H1z",
+    // the official "in" from the brand mark, minus its tile.
+    solid:
+      "M218.123 218.127h-37.931v-59.403c0-14.165-.253-32.4-19.728-32.4-19.756 0-22.779 15.434-22.779 31.369v60.43h-37.93V95.967h36.413v16.694h.51a39.907 39.907 0 0 1 35.928-19.733c38.445 0 45.533 25.288 45.533 58.186l-.016 67.013ZM56.955 79.27c-12.157.002-22.014-9.852-22.016-22.009-.002-12.157 9.851-22.014 22.008-22.016 12.157-.003 22.014 9.851 22.016 22.008A22.013 22.013 0 0 1 56.955 79.27m18.966 138.858H37.95V95.967h37.97v122.16Z",
+    solidTransform: "translate(7 7) scale(.12) translate(-34.9 -34.9)",
+  },
+  github: {
+    h: 36,
+    // the Octicon mark scaled 2.125x and shifted 1px; the cat is its hole.
+    clip: "M18 1C8.61 1 1 8.61 1 18C1 25.52 5.87 31.88 12.62 34.13C13.47 34.28 13.79 33.77 13.79 33.32C13.79 32.92 13.77 31.58 13.77 30.16C9.5 30.94 8.39 29.11 8.05 28.16C7.86 27.67 7.04 26.16 6.31 25.76C5.72 25.44 4.87 24.65 6.29 24.63C7.63 24.61 8.59 25.86 8.91 26.37C10.44 28.94 12.88 28.22 13.86 27.77C14.01 26.67 14.45 25.93 14.94 25.5C11.16 25.08 7.21 23.61 7.21 17.11C7.21 15.26 7.86 13.73 8.95 12.54C8.78 12.11 8.18 10.37 9.12 8.03C9.12 8.03 10.54 7.59 13.79 9.78C15.15 9.39 16.6 9.2 18.04 9.2C19.49 9.2 20.93 9.39 22.29 9.78C25.54 7.57 26.97 8.03 26.97 8.03C27.9 10.37 27.31 12.11 27.14 12.54C28.22 13.73 28.88 15.24 28.88 17.11C28.88 23.63 24.91 25.08 21.12 25.5C21.74 26.03 22.27 27.05 22.27 28.65C22.27 30.92 22.25 32.75 22.25 33.32C22.25 33.77 22.57 34.3 23.42 34.13C30.13 31.88 35 25.5 35 18C35 8.61 27.39 1 18 1Z",
+    stroke: "M1 18a17 17 0 1 0 34 0a17 17 0 1 0-34 0",
+  },
+};
+
+const { name, size = 36 } = Astro.props as {
+  name: keyof typeof icons;
+  size?: number;
+};
+const k = size / 36;
+const { h, clip, stroke, ...rest } = icons[name];
+const { solid, solidTransform } = rest as {
+  solid?: string;
+  solidTransform?: string;
+};
+// filled cat = the disc minus the mark.
+const fill = name === "github" ? `${stroke}${clip}` : solid;
+const scaled = clip.replace(/[\d.]+/g, (n) => String(+(+n * k).toFixed(2)));
+---
+
+<div
+  class="icon"
+  data-ascii-icon
+  style={`width:${size}px;height:${h * k}px;--sw:${size === 36 ? 2 : 1.5 / k}`}
+>
+  <canvas aria-hidden="true" style={`clip-path:path('${scaled}')`}></canvas>
+  <svg viewBox={`0 0 36 ${h}`} aria-hidden="true">
+    <path class="line" d={stroke}></path>
+    {fill && <path class="solid" d={fill} transform={solidTransform} />}
+  </svg>
+</div>
+
+<style>
+  .icon {
+    /* the banner's darker gray is too faint at this size. */
+    --border: var(--muted);
+    position: relative;
+    flex: none;
+  }
+
+  canvas,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* characters this small can't form a clean line, so the outline is drawn. */
+  .line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: var(--sw);
+  }
+
+  .solid {
+    fill: var(--text);
+    fill-rule: evenodd;
+  }
+</style>
+
+<script>
+  import { mountAscii, wave } from "../lib/ascii";
+
+  // doubling the steps shrinks the banner's circles to fit the icon.
+  mountAscii("[data-ascii-icon]", {
+    font: () => 4,
+    cell: (c, r, time) => wave(c * 2, r * 2, time),
+  });
+</script>

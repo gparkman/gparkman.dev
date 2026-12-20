@@ -1,0 +1,89 @@
+---
+import { site } from "../data/site";
+import AsciiIcon from "./AsciiIcon.astro";
+import CopyEmail from "./CopyEmail.astro";
+---
+
+<section id="contact-me" class="contact" aria-label="Contact me">
+  <div class="corner">
+    <CopyEmail class="email">
+      <AsciiIcon name="email" />
+      <span class="text">
+        <span class="label">Contact me:</span>
+        <span class="address">{site.email}</span>
+      </span>
+    </CopyEmail>
+  </div>
+</section>
+
+<style>
+  /* outlined box under the playlist. */
+  .contact {
+    min-width: 0;
+    margin-top: var(--space-6);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+  }
+
+  @media (min-width: 40rem) {
+    .contact {
+      padding: var(--space-6);
+    }
+  }
+
+  .corner {
+    display: flex;
+  }
+
+  .contact[data-flash] {
+    animation: flash 2s ease-in forwards;
+  }
+
+  @keyframes flash {
+    0%,
+    80% {
+      border-color: var(--text);
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact[data-flash] {
+      animation-timing-function: step-end;
+    }
+  }
+
+  .contact :global(.email) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .address {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .contact :global(.email:hover) .address {
+    color: var(--accent);
+  }
+
+  .contact :global(.email:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+  }
+
+  /* below the address: there's nothing above it to sit on. */
+  .contact :global(.tip) {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+</style>

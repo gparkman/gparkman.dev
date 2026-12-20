@@ -1,0 +1,29 @@
+---
+import AsciiBanner from "../components/AsciiBanner.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <div class="shell">
+    <h1 class="visually-hidden">Grant</h1>
+
+    <div class="banner">
+      <AsciiBanner />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .banner {
+    min-width: 0;
+    margin-block: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+  }
+
+  @media (min-width: 40rem) {
+    .banner {
+      padding: var(--space-6);
+    }
+  }
+</style>

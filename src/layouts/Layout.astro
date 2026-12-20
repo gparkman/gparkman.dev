@@ -1,0 +1,223 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import ContactMe from "../components/ContactMe.astro";
+import LeaveDialog from "../components/LeaveDialog.astro";
+import Logo from "../components/Logo.astro";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+// pages without a description (like the homepage) leave the snippet to search engines.
+const { title, description } = Astro.props;
+const pageTitle = title
+  ? `${title} | ${site.name}`
+  : `${site.name} | gparkman.dev`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const links: { label: string; href: string; quiet?: boolean }[] = [
+  { label: "Home", href: "/" },
+];
+const isCurrent = (href: string) =>
+  href === "/"
+    ? Astro.url.pathname === "/"
+    : Astro.url.pathname.startsWith(href);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#050000" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content={title ? `${title} | gparkman.dev` : "gparkman.dev"}
+    />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/share.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-mono" />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="shell bar">
+        <a class="home" href="/" aria-label="gparkman.dev home" translate="no">
+          <Logo />
+        </a>
+        <nav aria-label="Main">
+          {links.map(({ label, href, quiet }) => (
+            <a
+              href={href}
+              class={quiet ? "quiet" : undefined}
+              aria-current={isCurrent(href) ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="shell">
+      <ContactMe />
+    </footer>
+    <LeaveDialog />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 30;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-small);
+    background: var(--accent);
+    color: var(--accent-ink);
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header);
+    background: var(--bg);
+  }
+
+  /* the connecting line sits behind the boxes and runs to both page edges. */
+  header::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - 0.5px);
+    height: 1px;
+    background: var(--rule);
+    z-index: -1;
+  }
+
+  .bar {
+    --gap: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    height: 100%;
+  }
+
+  /* the shadow paints a background-colored gap over the line, so the logo sits clear of it. */
+  .home {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 0 var(--space-2);
+    background: var(--bg);
+    box-shadow: -0.5rem 0 0 var(--bg);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .home :global(.logo) {
+    height: 100%;
+    width: auto;
+  }
+
+  nav {
+    display: flex;
+    gap: var(--gap);
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid var(--muted);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  nav a.quiet {
+    border-color: var(--rule);
+    color: var(--muted);
+  }
+
+  nav a:not([aria-current]):hover {
+    background: var(--panel-hover);
+    color: var(--text);
+  }
+
+  nav a[aria-current] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 40rem) {
+    .bar {
+      --gap: 0.25rem;
+    }
+
+    .home {
+      height: 2.75rem;
+      padding-inline: 0 0.25rem;
+    }
+
+    .home :global(.logo) {
+      height: 1.375rem;
+    }
+
+    nav a {
+      padding-inline: 0.4rem;
+      font-size: clamp(0.8125rem, 0.75rem + 0.4vw, 0.875rem);
+    }
+  }
+
+  @media (max-width: 22rem) {
+    nav a {
+      padding-inline: 0.3rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* main grows to fill short pages, so the footer sits at the bottom of the
+     window rather than right under the content. */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1 0 auto;
+    outline: none;
+  }
+</style>

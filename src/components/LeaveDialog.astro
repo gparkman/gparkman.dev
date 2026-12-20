@@ -1,0 +1,189 @@
+<dialog id="leave-dialog" aria-labelledby="leave-title">
+  <div class="box">
+    <div class="bar">Leaving gparkman.dev</div>
+    <div class="body">
+      <h2 id="leave-title">Are you sure you want to visit this website?</h2>
+      <p class="dest" data-dest></p>
+      <div class="actions">
+        <button type="button" class="btn" data-cancel>
+          Cancel
+        </button>
+        <a
+          class="btn go"
+          data-go
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Visit website
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--panel);
+    color: var(--text);
+    font-weight: 300;
+    font-size: var(--text-small);
+  }
+
+  dialog::backdrop {
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+  }
+
+  .bar {
+    padding: var(--space-2) var(--space-4);
+    background: var(--clip);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .body {
+    padding: var(--space-4);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-small);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .dest {
+    margin: var(--space-2) 0 var(--space-4);
+    color: var(--muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: var(--panel-hover);
+  }
+
+  .go,
+  .go:hover {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--accent-ink);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 40rem) {
+    .btn {
+      min-height: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open],
+    dialog[open]::backdrop {
+      transition: opacity 0.12s ease-out;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  // one delegated listener: this module runs once, but ClientRouter swaps the
+  // DOM (and this dialog) underneath it, so look the dialog up on every use.
+  const dialog = () =>
+    document.getElementById("leave-dialog") as HTMLDialogElement | null;
+  let opener: HTMLElement | null = null;
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    const d = dialog();
+    if (!d) return;
+    if (d.contains(target)) {
+      // backdrop clicks land on <dialog> itself; the box covers all content.
+      if (
+        target === d ||
+        target.closest("[data-cancel]") ||
+        target.closest("[data-go]")
+      )
+        // the go link still navigates: closing does not cancel its default.
+        d.close();
+      return;
+    }
+
+    const link = target.closest<HTMLAnchorElement>("a[href]");
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      link.hasAttribute("download") ||
+      !/^https?:$/.test(link.protocol) ||
+      link.origin === location.origin
+    )
+      return;
+
+    event.preventDefault();
+    opener = link;
+    d.querySelector<HTMLAnchorElement>("[data-go]")!.href = link.href;
+    d.querySelector("[data-dest]")!.textContent = (
+      link.host.replace(/^www\./, "") +
+      link.pathname +
+      link.search +
+      link.hash
+    ).replace(/\/$/, "");
+    document.documentElement.style.overflow = "hidden";
+    d.showModal();
+    d.querySelector<HTMLElement>("[data-cancel]")!.focus();
+  });
+
+  // "close" does not bubble, so listen in the capture phase.
+  document.addEventListener(
+    "close",
+    (event) => {
+      if ((event.target as Element).id !== "leave-dialog") return;
+      document.documentElement.style.overflow = "";
+      opener?.focus();
+    },
+    true,
+  );
+
+  document.addEventListener("astro:before-swap", () => {
+    dialog()?.close();
+  });
+</script>

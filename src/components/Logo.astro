@@ -1,0 +1,69 @@
+---
+// the GP pixel mark traced into one outline (35x25 units). it doubles as the
+// CSS clip-path, which can't scale, so the script below rescales it in px.
+const shape =
+  "M4 0L13 0L13 1L14 1L14 2L15 2L15 3L16 3L16 4L17 4L17 5L5 5L5 20L12 20L12 15L8 15L8 10L17 10L17 21L16 21L16 22L15 22L15 23L14 23L14 24L13 24L13 25L4 25L4 24L3 24L3 23L2 23L2 22L1 22L1 21L0 21L0 4L1 4L1 3L2 3L2 2L3 2L3 1L4 1ZM22 0L31 0L31 1L32 1L32 2L33 2L33 3L34 3L34 4L35 4L35 11L34 11L34 12L33 12L33 13L32 13L32 14L31 14L31 15L23 15L23 22L22 22L22 23L21 23L21 24L20 24L20 25L18 25L18 4L19 4L19 3L20 3L20 2L21 2L21 1L22 1ZM23 5L23 10L30 10L30 5Z";
+---
+
+<div class="logo" data-ascii-logo data-shape={shape} aria-hidden="true">
+  <canvas></canvas>
+  <svg viewBox="0 0 35 25">
+    <clipPath id="logo-shape">
+      <path d={shape}></path>
+    </clipPath>
+    <!-- centered stroke clipped to the shape = a 1-unit inner outline. -->
+    <path class="line" d={shape} clip-path="url(#logo-shape)"></path>
+  </svg>
+</div>
+
+<style>
+  .logo {
+    --border: #fff;
+    --muted: #fff;
+    position: relative;
+    flex: none;
+    aspect-ratio: 35 / 25;
+  }
+
+  canvas,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* thinner than the icons' 1.5/24 ratio so the letters keep room for characters. */
+  .line {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+</style>
+
+<script>
+  import { mountAscii, wave } from "../lib/ascii";
+
+  mountAscii("[data-ascii-logo]", {
+    font: () => 4,
+    cell: (c, r, time) => wave(c * 2, r * 2, time),
+  });
+
+  const seen = new WeakSet<Element>();
+  const resize = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const host = target as HTMLElement;
+      const k = host.clientHeight / 25;
+      const clip = host.dataset.shape!.replace(/[\d.]+/g, (n) =>
+        String(+(+n * k).toFixed(2)),
+      );
+      host.querySelector("canvas")!.style.clipPath = `path(evenodd, '${clip}')`;
+    }
+  });
+  document.addEventListener("astro:page-load", () =>
+    document.querySelectorAll("[data-ascii-logo]").forEach((el) => {
+      if (!seen.has(el)) resize.observe(el);
+      seen.add(el);
+    }),
+  );
+</script>

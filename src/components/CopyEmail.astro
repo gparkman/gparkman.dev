@@ -1,0 +1,105 @@
+---
+import { site } from "../data/site";
+
+const { class: className } = Astro.props;
+---
+
+<span class="copy-email">
+  <a
+    href={`mailto:${site.email}`}
+    class={className}
+    aria-label={`Copy email address ${site.email}`}
+    data-copy-email
+  >
+    <slot />
+  </a>
+  <span class="tip" aria-hidden="true">
+    Copy
+  </span>
+  <span class="visually-hidden" role="status"></span>
+</span>
+
+<style>
+  .copy-email {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+    min-width: 5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--muted);
+    border-radius: var(--radius-small);
+    background: transparent;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tip {
+      transition: opacity 0.1s ease-out;
+    }
+  }
+
+  .copy-email:hover .tip,
+  a:focus-visible + .tip,
+  .copy-email[data-copied] .tip {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  // one delegated listener: this module runs once, but ClientRouter swaps the
+  // DOM underneath it.
+  const timers = new WeakMap<Element, number>();
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>(
+      "a[data-copy-email]",
+    );
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      !navigator.clipboard
+    )
+      return;
+
+    event.preventDefault();
+    navigator.clipboard.writeText(link.href.slice("mailto:".length)).then(
+      () => {
+        const box = link.parentElement!;
+        const tip = box.querySelector(".tip")!;
+        const status = box.querySelector("[role=status]")!;
+        clearTimeout(timers.get(box));
+        box.setAttribute("data-copied", "");
+        tip.textContent = status.textContent = "Copied";
+        timers.set(
+          box,
+          window.setTimeout(() => {
+            box.removeAttribute("data-copied");
+            tip.textContent = "Copy";
+            status.textContent = "";
+          }, 2000),
+        );
+      },
+      () => {
+        location.href = link.href;
+      },
+    );
+  });
+</script>

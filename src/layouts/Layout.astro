@@ -20,6 +20,7 @@ const pageTitle = title
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const links: { label: string; href: string; quiet?: boolean }[] = [
   { label: "Home", href: "/" },
+  { label: "Projects", href: "/projects/" },
   { label: "Posts", href: "/posts/" },
   { label: "Contact", href: "/#contact", quiet: true },
 ];

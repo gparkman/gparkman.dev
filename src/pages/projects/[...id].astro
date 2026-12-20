@@ -1,0 +1,114 @@
+---
+import { render } from "astro:content";
+import Clip from "../../components/Clip.astro";
+import Playlist from "../../components/Playlist.astro";
+import Tags from "../../components/Tags.astro";
+import Track from "../../components/Track.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getProjects, type Project } from "../../lib/projects";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects
+    .filter((project) => project.hasPage)
+    .map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { Content } = await render(project.entry);
+const updated = project.date?.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<Layout title={project.title} description={project.description || undefined}>
+  <div class="shell page">
+    <Playlist>
+      <Track title={project.title} id="project" level={1}>
+        <a slot="action" href="/projects/">
+          Back to all projects
+        </a>
+        <Clip title="Details" start={2} span={8}>
+          {project.description && <p class="desc">{project.description}</p>}
+          {updated && <p class="muted">Updated {updated}</p>}
+          <Tags tags={[project.category, ...project.languages]} />
+          {(project.repo || project.demo) && (
+            <p class="links">
+              {project.repo && (
+                <a href={project.repo} class="button">
+                  View code
+                </a>
+              )}
+              {project.demo && (
+                <a href={project.demo} class="button">
+                  Open demo
+                </a>
+              )}
+            </p>
+          )}
+        </Clip>
+        <Clip title="About this project" start={11} span={13}>
+          <div class="prose">
+            <Content />
+          </div>
+        </Clip>
+      </Track>
+    </Playlist>
+  </div>
+</Layout>
+
+<style>
+  /* long titles must fit the narrow track head. */
+  :global(#project-title) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--text-small);
+  }
+
+  .desc,
+  .muted,
+  .links {
+    margin: 0;
+  }
+
+  .desc {
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .prose {
+    min-width: 0;
+    max-width: min(100%, 68ch);
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import Clip from "../../components/Clip.astro";
+import Playlist from "../../components/Playlist.astro";
+import ProjectClip from "../../components/ProjectClip.astro";
+import Track from "../../components/Track.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getProjects } from "../../lib/projects";
+
+const projects = await getProjects();
+---
+
+<Layout title="Projects">
+  <div class="shell page">
+    <Playlist>
+      <Track title="Projects" level={1}>
+        {projects.length > 0 ? (
+          projects.map((project) => <ProjectClip project={project} />)
+        ) : (
+          <Clip title="Projects">
+            <p>No projects yet.</p>
+          </Clip>
+        )}
+      </Track>
+    </Playlist>
+  </div>
+</Layout>

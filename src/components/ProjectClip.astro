@@ -1,0 +1,53 @@
+---
+import type { Project } from "../lib/projects";
+import Clip from "./Clip.astro";
+import Notes from "./Notes.astro";
+import Tags from "./Tags.astro";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { href } = project;
+const links = [
+  { label: "Code", url: project.repo },
+  { label: "Demo", url: project.demo },
+].filter((link) => link.url && link.url !== href);
+---
+
+<Clip title={project.title} href={href}>
+  <Notes title={project.title} />
+  {project.description && <p class="desc">{project.description}</p>}
+  <Tags tags={[project.category, ...project.languages]} />
+  {links.length > 0 && (
+    <p class="links">
+      {links.map((link) => (
+        <a href={link.url}>{link.label}</a>
+      ))}
+    </p>
+  )}
+</Clip>
+
+<style>
+  .desc {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0;
+    margin-top: auto;
+    font-size: var(--text-small);
+  }
+
+  /* above the clip's stretched link. */
+  .links a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

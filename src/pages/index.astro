@@ -4,10 +4,13 @@ import Clip from "../components/Clip.astro";
 import Contact from "../components/Contact.astro";
 import Playlist from "../components/Playlist.astro";
 import PostClip from "../components/PostClip.astro";
+import ProjectClip from "../components/ProjectClip.astro";
 import Track from "../components/Track.astro";
 import Layout from "../layouts/Layout.astro";
 import { getPosts } from "../lib/posts";
+import { getProjects } from "../lib/projects";
 
+const projects = (await getProjects()).slice(0, 4);
 const posts = (await getPosts()).slice(0, 3);
 ---
 
@@ -41,6 +44,21 @@ const posts = (await getPosts()).slice(0, 3);
             playing tennis, and movies.
           </p>
         </Clip>
+      </Track>
+
+      <Track title="Projects">
+        {projects.length > 0 && (
+          <a slot="action" href="/projects/">
+            All projects
+          </a>
+        )}
+        {projects.length > 0 ? (
+          projects.map((project) => <ProjectClip project={project} />)
+        ) : (
+          <Clip title="Projects" start={5} span={10} offset={1}>
+            <p class="empty">No projects yet.</p>
+          </Clip>
+        )}
       </Track>
 
       <Track title="Posts">

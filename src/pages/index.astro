@@ -26,22 +26,23 @@ const posts = (await getPosts()).slice(0, 3);
       <Track title="About">
         <Clip title="Hello!" start={1} span={5}>
           <p>
-            I'm Grant, a computer science graduate from the University of
-            Oklahoma.
+            My name is Grant, I'm a computer science graduate @ the University
+            of Oklahoma.
           </p>
         </Clip>
         <Clip title="What I build" start={6} span={9} offset={1}>
           <p>
-            I mostly build backend services and full-stack apps. I'm constantly
-            learning with AI, exploring game development, web development, and
-            music software.
+            Most of the stuff I build revolves around backend services and
+            full-stack applications, and I'm currently working toward a career
+            in software engineering. I've developed a strong interest in AI and
+            enjoy the challenges of learning new and complex technologies.
           </p>
         </Clip>
         <Clip title="Outside of code" start={15} span={10} offset={2}>
           <p>
-            I make music, and FL Studio’s playlist gave me the idea for this
-            layout. Additionally, I enjoy constantly learning new technologies,
-            playing tennis, and movies.
+            This site's layout is inspired by my recent interest in making
+            music. Outside of code and music, I enjoy tennis, working out, going
+            to the movies, and video games.
           </p>
         </Clip>
       </Track>
@@ -70,13 +71,13 @@ const posts = (await getPosts()).slice(0, 3);
         {posts.length > 0 ? (
           posts.map((post) => <PostClip post={post} />)
         ) : (
-          <Clip title="Posts" start={10} span={10} offset={2}>
+          <Clip title="Posts" start={8} span={10} offset={1}>
             <p class="empty">No posts yet.</p>
           </Clip>
         )}
       </Track>
       <Track title="Contact">
-        <Clip title="Contact" start={14} span={11} offset={1}>
+        <Clip title="Contact">
           <Contact />
         </Clip>
       </Track>

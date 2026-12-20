@@ -17,7 +17,7 @@ const projects = await getProjects();
           projects.map((project) => <ProjectClip project={project} />)
         ) : (
           <Clip title="Projects">
-            <p>No projects yet.</p>
+            <p class="empty">No projects yet.</p>
           </Clip>
         )}
       </Track>

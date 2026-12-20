@@ -1,0 +1,26 @@
+---
+import Clip from "../../components/Clip.astro";
+import Playlist from "../../components/Playlist.astro";
+import PostClip from "../../components/PostClip.astro";
+import Track from "../../components/Track.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getPosts } from "../../lib/posts";
+
+const posts = await getPosts();
+---
+
+<Layout title="Posts">
+  <div class="shell page">
+    <Playlist>
+      <Track title="Posts" level={1}>
+        {posts.length > 0 ? (
+          posts.map((post) => <PostClip post={post} />)
+        ) : (
+          <Clip title="Posts">
+            <p class="empty">No posts yet.</p>
+          </Clip>
+        )}
+      </Track>
+    </Playlist>
+  </div>
+</Layout>

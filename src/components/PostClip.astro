@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { postDate } from "../lib/posts";
+import Clip from "./Clip.astro";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+const { post } = Astro.props;
+const date = post.data.publishedAt;
+---
+
+<Clip title={post.data.title} href={`/posts/${post.id}/`}>
+  <time datetime={date.toISOString().slice(0, 10)}>
+    {postDate.format(date)}
+  </time>
+  <p>{post.data.description}</p>
+</Clip>
+
+<style>
+  time {
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    overflow-wrap: anywhere;
+  }
+</style>

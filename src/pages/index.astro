@@ -3,8 +3,12 @@ import AsciiBanner from "../components/AsciiBanner.astro";
 import Clip from "../components/Clip.astro";
 import Contact from "../components/Contact.astro";
 import Playlist from "../components/Playlist.astro";
+import PostClip from "../components/PostClip.astro";
 import Track from "../components/Track.astro";
 import Layout from "../layouts/Layout.astro";
+import { getPosts } from "../lib/posts";
+
+const posts = (await getPosts()).slice(0, 3);
 ---
 
 <Layout>
@@ -39,6 +43,20 @@ import Layout from "../layouts/Layout.astro";
         </Clip>
       </Track>
 
+      <Track title="Posts">
+        {posts.length > 0 && (
+          <a slot="action" href="/posts/">
+            All posts
+          </a>
+        )}
+        {posts.length > 0 ? (
+          posts.map((post) => <PostClip post={post} />)
+        ) : (
+          <Clip title="Posts" start={10} span={10} offset={2}>
+            <p class="empty">No posts yet.</p>
+          </Clip>
+        )}
+      </Track>
       <Track title="Contact">
         <Clip title="Contact" start={14} span={11} offset={1}>
           <Contact />

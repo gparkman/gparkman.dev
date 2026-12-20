@@ -1,0 +1,60 @@
+---
+import { render } from "astro:content";
+import Clip from "../../components/Clip.astro";
+import Playlist from "../../components/Playlist.astro";
+import Track from "../../components/Track.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getPosts, postDate } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.publishedAt;
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <div class="shell page">
+    <Playlist>
+      <Track title={post.data.title} id="post" level={1}>
+        <time slot="beside" datetime={date.toISOString().slice(0, 10)}>
+          {postDate.format(date)}
+        </time>
+        <a slot="action" class="back" href="/posts/">
+          Back to all posts
+        </a>
+        <Clip title={post.data.title} start={1} span={24}>
+          <div class="prose">
+            <Content />
+          </div>
+        </Clip>
+      </Track>
+    </Playlist>
+  </div>
+</Layout>
+
+<style>
+  time {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .back {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--text);
+  }
+
+  /* the track head is narrow, so long titles must wrap. */
+  .page :global(#post-title) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

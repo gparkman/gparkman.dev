@@ -2,8 +2,11 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "gparkman-dev",
   "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/readme.svg"],
     "not_found_handling": "404-page",
   },
 }

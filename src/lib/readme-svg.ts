@@ -141,15 +141,15 @@ export async function loadReadmeStats(
 // the GP pixel mark from the site logo, 35 x 25 units.
 const gp =
   "M4 0L13 0L13 1L14 1L14 2L15 2L15 3L16 3L16 4L17 4L17 5L5 5L5 20L12 20L12 15L8 15L8 10L17 10L17 21L16 21L16 22L15 22L15 23L14 23L14 24L13 24L13 25L4 25L4 24L3 24L3 23L2 23L2 22L1 22L1 21L0 21L0 4L1 4L1 3L2 3L2 2L3 2L3 1L4 1ZM22 0L31 0L31 1L32 1L32 2L33 2L33 3L34 3L34 4L35 4L35 11L34 11L34 12L33 12L33 13L32 13L32 14L31 14L31 15L23 15L23 22L22 22L22 23L21 23L21 24L20 24L20 25L18 25L18 4L19 4L19 3L20 3L20 2L21 2L21 1L22 1ZM23 5L23 10L30 10L30 5Z";
-const [bg, panel, rule, accent, ink, muted, alt] = [
-  "#050000",
-  "#120607",
-  "#4a1014",
-  "#8f2027",
-  "#ffffff",
-  "#b38a8c",
-  "#d9d0d0",
-];
+const bg = "#181a1b";
+const panel = "#25292a";
+const rule = "#464643";
+const accent = "#c82b47";
+const ink = "#e1e3e7";
+const muted = "#c2baae";
+const alt = "#e2d5c2";
+const ridge = "#82152a";
+const rim = "#bd2b44";
 const mono = "ui-monospace,Menlo,Consolas,monospace";
 const escape = (s: string) =>
   s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -215,7 +215,7 @@ export function renderReadme(stats: ReadmeStats): string {
         98 + j * 4,
         hw * 2,
         j > 0 ? 3 : 4,
-        j < -3 ? alt : j < 4 ? accent : "#5f151b",
+        j < -3 ? alt : j < 4 ? "#bd526a" : ridge,
       );
     }
     for (let i = 0; i < 110; i++) {
@@ -229,8 +229,8 @@ export function renderReadme(stats: ReadmeStats): string {
             4,
         ) *
           4;
-      r(u, back, 4, 224 - back, "#2a0a0d");
-      r(u, back, 4, 4, "#3d0e12");
+      r(u, back, 4, 224 - back, ridge);
+      r(u, back, 4, 4, rim);
       const mid =
         134 +
         Math.round(
@@ -355,7 +355,7 @@ export function renderReadme(stats: ReadmeStats): string {
       478,
       width,
       14,
-      [accent, alt, "#5f151b", "#b38a8c", "#3d0e12"][i],
+      ["#ab1933", alt, ridge, muted, rim][i],
       0,
       pulse(i),
     );
@@ -364,7 +364,7 @@ export function renderReadme(stats: ReadmeStats): string {
     u += 936 * [0.18, 0.2, 0.19, 0.25, 0.18][i];
   });
 
-  r(0, H - 25, W, 25, accent);
+  r(0, H - 25, W, 25, "#841328");
   t(19, H - 8, "gparkman.dev", 14, ink, 700);
   t(W - 19, H - 8, "contact@gparkman.dev", 14, ink, 500, "end");
   out("</svg>");

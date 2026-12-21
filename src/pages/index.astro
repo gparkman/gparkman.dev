@@ -106,6 +106,13 @@ const posts = (await getPosts()).slice(0, 3);
   }
 
   @media (width > 47.5rem) {
+    .shell > :global(.playlist) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-auto-rows: 1fr;
+    }
+
     :global(#about .clip) {
       min-height: 9.5rem;
     }

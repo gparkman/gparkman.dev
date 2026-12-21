@@ -1,13 +1,14 @@
 :root {
   color-scheme: dark;
-  --bg: #050000;
-  --panel: #120607;
+  --bg: #181a1b;
+  --panel: #25292a;
+  --track-header: #212324;
   --panel-hover: #1e0a0b;
-  --border: #4a1014;
+  --border: #404141;
   --text: #ffffff;
-  --muted: #b38a8c;
+  --muted: #c2baae;
   --rule: color-mix(in srgb, var(--muted) 60%, var(--bg));
-  --clip: #751a21;
+  --clip: #80152b;
   --accent: #8f2027;
   --highlight: #ffffff;
   --accent-ink: #ffffff;
